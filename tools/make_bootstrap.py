@@ -26,17 +26,32 @@ alias oc=opencode
 if [ -z "$LUNAR_BOOTED" ]; then
   export LUNAR_BOOTED=1
   mkdir -p ~/Lunar && cd ~/Lunar
-  [ -d ~/storage ] || termux-setup-storage
+  if [ ! -d ~/storage ]; then
+    termux-setup-storage >/dev/null 2>&1 || true
+  fi
   if ! command -v opencode >/dev/null 2>&1; then
-    echo "[lunar] instalando opencode..."
-    pkg update -y >/dev/null 2>&1
-    pkg install -y opencode >/dev/null 2>&1
+    echo "[lunar] Primeira vez: instalando opencode (~100 MB, acompanhe abaixo)..."
+    if ! timeout 150 apt-get -y -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=2 update; then
+      echo "[lunar] Espelho lento; trocando para packages.termux.dev..."
+      sed -i 's#packages-cf\.termux\.dev#packages.termux.dev#g' "$PREFIX/etc/apt/sources.list" 2>/dev/null
+      timeout 150 apt-get -y -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update || true
+    fi
+    apt-get -y install opencode || true
+    hash -r
     if ! command -v opencode >/dev/null 2>&1; then
-      curl -fsSL https://raw.githubusercontent.com/0xScodyx/opencode-termux/main/opencode-termux.sh -o "$PREFIX/tmp/oc.sh"
-      bash "$PREFIX/tmp/oc.sh"
+      echo "[lunar] O pacote oficial falhou; tentando instalador alternativo..."
+      if curl -fsSL --connect-timeout 10 --max-time 60 https://raw.githubusercontent.com/0xScodyx/opencode-termux/main/opencode-termux.sh -o "$PREFIX/tmp/oc.sh"; then
+        bash "$PREFIX/tmp/oc.sh"
+      fi
+      hash -r
     fi
   fi
-  command -v opencode >/dev/null 2>&1 && opencode
+  if command -v opencode >/dev/null 2>&1; then
+    echo "[lunar] Iniciando opencode..."
+    opencode
+  else
+    echo "[lunar] opencode nao instalou. Confira a internet e abra o app de novo."
+  fi
 fi
 '''
 
@@ -76,6 +91,7 @@ STATE_DIR="$HOME/.lunar"
 VERSION_MARKER="$STATE_DIR/installed_version"
 SKIP_FILE="$STATE_DIR/skipped_version"
 META_CACHE="$STATE_DIR/update_cache.json"
+APP_VERSION_FILE="$PREFIX/var/lib/lunar-overlay.version"
 FALLBACK_VERSION="__VERSION_CODE__"
 
 MODE="check"
@@ -99,23 +115,44 @@ for arg in "$@"; do
   esac
 done
 
+# hooks sem terminal (comandos em segundo plano) nao podem perguntar nada
+if [ "$MODE" = "auto" ] && [ ! -t 0 ]; then exit 0; fi
+
 mkdir -p "$STATE_DIR" 2>/dev/null
 
 INSTALLED_VERSION=""
 INSTALLED_SOURCE="fallback"
 INSTALLED_APK=""
 
+apk_version_from_file() {
+  local apk="$1" v
+  [ -n "$apk" ] && [ -r "$apk" ] && command -v unzip >/dev/null 2>&1 || return 1
+  v=$(unzip -p "$apk" lunar-version.txt 2>/dev/null | tr -d '\r\n ')
+  case "$v" in
+    ''|*[!0-9]*) return 1 ;;
+    *) INSTALLED_VERSION="$v"; return 0 ;;
+  esac
+}
+
 resolve_installed_version() {
-  local pid="$PPID" depth=0 apk v stat_line rest
+  local v pid depth apk stat_line rest out line
+
+  # 1) marcador gravado pelo app (LunarOverlay) com o versionCode real do APK instalado
+  if [ -r "$APP_VERSION_FILE" ]; then
+    v=$(tr -d '\r\n ' < "$APP_VERSION_FILE" 2>/dev/null)
+    case "$v" in
+      ''|*[!0-9]*) ;;
+      *) INSTALLED_VERSION="$v"; INSTALLED_SOURCE="app"; return 0 ;;
+    esac
+  fi
+
+  # 2) APK mapeado nos processos ancestrais (libs nativas)
+  pid="$PPID"; depth=0
   while [ "$pid" -gt 1 ] && [ "$depth" -lt 12 ]; do
     if [ -r "/proc/$pid/maps" ]; then
       apk=$(grep -o '/data/app/[^ ]*base\.apk' "/proc/$pid/maps" 2>/dev/null | head -n 1)
-      if [ -n "$apk" ] && [ -r "$apk" ] && command -v unzip >/dev/null 2>&1; then
-        v=$(unzip -p "$apk" lunar-version.txt 2>/dev/null | tr -d '\r\n ')
-        case "$v" in
-          ''|*[!0-9]*) ;;
-          *) INSTALLED_VERSION="$v"; INSTALLED_SOURCE="apk"; INSTALLED_APK="$apk"; return 0 ;;
-        esac
+      if apk_version_from_file "$apk"; then
+        INSTALLED_SOURCE="apk"; INSTALLED_APK="$apk"; return 0
       fi
     fi
     [ -r "/proc/$pid/stat" ] || break
@@ -125,13 +162,27 @@ resolve_installed_version() {
     pid="${2:-0}"
     depth=$((depth + 1))
   done
+
+  # 3) pm path com.termux
+  if command -v pm >/dev/null 2>&1; then
+    out=$(pm path com.termux 2>/dev/null | head -n 4)
+    for line in $out; do
+      apk="${line#package:}"
+      if apk_version_from_file "$apk"; then
+        INSTALLED_SOURCE="pm"; INSTALLED_APK="$apk"; return 0
+      fi
+    done
+  fi
+
+  # 4) marcador antigo / bootstrap
   if [ -r "$VERSION_MARKER" ]; then
-    v=$(tr -d '\r\n ' < "$VERSION_MARKER")
+    v=$(tr -d '\r\n ' < "$VERSION_MARKER" 2>/dev/null)
     case "$v" in
       ''|*[!0-9]*) ;;
       *) INSTALLED_VERSION="$v"; INSTALLED_SOURCE="marker"; return 0 ;;
     esac
   fi
+
   INSTALLED_VERSION="${FALLBACK_VERSION%%[!0-9]*}"
   INSTALLED_SOURCE="fallback"
 }
@@ -165,7 +216,7 @@ print_changelog() {
 }
 
 fetch_meta() {
-  curl -fsSL --connect-timeout 4 --max-time 10 "$META_URL" -o "$META_CACHE.tmp" 2>/dev/null || { rm -f "$META_CACHE.tmp"; return 1; }
+  curl -fsSL --connect-timeout 5 --max-time 15 --retry 1 "$META_URL" -o "$META_CACHE.tmp" 2>/dev/null || { rm -f "$META_CACHE.tmp"; return 1; }
   if ! grep -q '"versionCode"' "$META_CACHE.tmp" 2>/dev/null; then
     rm -f "$META_CACHE.tmp"
     return 1
@@ -182,7 +233,7 @@ install_update() {
   fi
   rm -f "$apk_file"
   printf '[lunar] Baixando %s (%s)...\n' "${remote_name:-$remote_code}" "${release_tag:-ultima}"
-  if ! curl -fL --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 600 -o "$apk_file" "$APK_URL"; then
+  if ! curl -fL --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 1800 -o "$apk_file" "$APK_URL"; then
     printf '[lunar] Falha no download da atualizacao.\n' >&2
     rm -f "$apk_file"
     exit 1
@@ -194,7 +245,6 @@ install_update() {
   fi
   size=$(stat -c%s "$apk_file" 2>/dev/null || wc -c < "$apk_file" | tr -d ' ')
   printf '[lunar] Baixado: %s bytes. Abrindo instalador...\n' "$size"
-  printf '%s\n' "$remote_code" > "$VERSION_MARKER" 2>/dev/null
   rm -f "$SKIP_FILE"
   if command -v termux-open >/dev/null 2>&1; then
     termux-open --content-type application/vnd.android.package-archive "$apk_file" >/dev/null 2>&1 || true
@@ -247,17 +297,25 @@ print_changelog
 echo "=============================================="
 
 answer=""
+timed_out=0
 if [ "$ASSUME_YES" -eq 1 ]; then
   answer="s"
 elif [ -n "$PROMPT_TIMEOUT" ]; then
-  read -r -t "$PROMPT_TIMEOUT" -p "Instalar agora? [s/N] (${PROMPT_TIMEOUT}s) " answer || answer=""
+  if ! read -r -t "$PROMPT_TIMEOUT" -p "Instalar agora? [s/N] (${PROMPT_TIMEOUT}s) " answer; then
+    timed_out=1
+    answer=""
+  fi
 else
   read -r -p "Instalar agora? [s/N] " answer || answer=""
 fi
 echo ""
 case "$answer" in
-  s|S|sim|SIM|Sim|y|Y|yes|YES) ;;
+  s|S|sim|SIM|Sim|y|Y|yes|YES|Yes) ;;
   *)
+    if [ "$timed_out" -eq 1 ]; then
+      echo "[lunar] Sem resposta. Vou perguntar de novo ao abrir o app."
+      exit 0
+    fi
     printf '%s\n' "$remote_code" > "$SKIP_FILE" 2>/dev/null
     echo "[lunar] Atualizacao adiada. Para instalar depois: opencode-update --check"
     exit 0 ;;
@@ -265,6 +323,26 @@ esac
 
 install_update "$remote_code" "$remote_name" "$release_tag"
 '''.replace('__REPO__', REPO).replace('__VERSION_CODE__', str(VERSION_CODE))
+
+OVERLAY_FILES = [
+    ('home/.bashrc', BASHRC.encode('utf-8')),
+    ('etc/profile.d/00-opencode-update.sh', PROFILE_HOOK.encode('utf-8')),
+    ('bin/opencode-update', UPDATE_SCRIPT.encode('utf-8')),
+]
+
+def write_overlay_zip():
+    path = os.path.join(BUILD, 'lunar-overlay.zip')
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, payload in OVERLAY_FILES:
+            zi = zipfile.ZipInfo(name, date_time=(2026, 12, 27, 12, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = ((0o100700 if name.startswith('bin/') else 0o100644) << 16)
+            z.writestr(zi, payload)
+    with zipfile.ZipFile(path) as z:
+        assert z.testzip() is None
+        assert sorted(z.namelist()) == sorted(n for n, _ in OVERLAY_FILES)
+    print('wrote overlay', path, os.path.getsize(path))
+    return path
 
 def u16(v): return struct.pack('<H', v)
 def u32(v): return struct.pack('<I', v)
@@ -325,6 +403,7 @@ def build():
         ('home/.lunar/installed_version', (str(VERSION_CODE) + '\n').encode('utf-8'), False),
         ('etc/profile.d/00-opencode-update.sh', PROFILE_HOOK.encode('utf-8'), False),
         ('bin/opencode-update', UPDATE_SCRIPT.encode('utf-8'), False),
+        ('var/lib/lunar-overlay.version', (str(VERSION_CODE) + '\n').encode('utf-8'), False),
     ]
     # validate UTF-8 no BOM for seeded text
     for n, d, isdir in new_specs:
@@ -451,9 +530,10 @@ def build():
     open(SO, 'wb').write(new_so)
     print('wrote patched', SO, 'size', len(new_so), 'sha256', __import__('hashlib').sha256(new_so).hexdigest())
 
-    # save extracted blob + script for inspection
+    # save extracted blob + script + overlay asset for inspection
     open(os.path.join(BUILD, 'bs_new.zip'), 'wb').write(out)
     open(os.path.join(BUILD, 'opencode-update.sh'), 'wb').write(UPDATE_SCRIPT.encode('utf-8'))
+    write_overlay_zip()
 
 if __name__ == '__main__':
     build()

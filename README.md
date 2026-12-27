@@ -11,9 +11,9 @@ APK do **opencode** para Android: Termux remontado (`com.termux`) com bootstrap 
 
 ## Instalar
 
-1. Desinstale qualquer Termux antigo (`com.termux`).
-2. Instale o `opencode.apk`.
-3. Abra o app: o bootstrap extrai e inicia o `opencode` em `~/Lunar`.
+1. Se já tem o opencode/Termux (`com.termux`) instalado, instale o `opencode.apk` **por cima** — a assinatura é a mesma, então dados, `~/Lunar` e pacotes são mantidos. Não precisa desinstalar.
+2. Se é a primeira vez, instale o `opencode.apk` normalmente.
+3. Abra o app: o bootstrap extrai e inicia o `opencode` em `~/Lunar`. Na primeira vez ele instala o pacote `opencode` (~100 MB) mostrando o progresso no terminal.
 4. Rode `/connect` na primeira vez.
 
 ## Atualização automática
@@ -24,6 +24,7 @@ Ao abrir uma sessão, o hook `etc/profile.d/00-opencode-update.sh` roda `opencod
 - Se houver versão nova, mostra o que mudou (changelog) e pergunta se quer instalar.
 - Baixa `opencode.apk` e abre o instalador do Android com um toque.
 - Se a pessoa adiar, não insiste na mesma versão; quando sair outra, aparece de novo.
+- Ao atualizar o APK por cima, o app reaplica automaticamente o bootstrap essencial no prefixo existente (`.bashrc`, hook e `opencode-update`) via `assets/lunar-overlay.zip`, sem apagar dados nem pacotes.
 
 Para checar/instalar manualmente:
 
@@ -45,4 +46,4 @@ Enquanto a assinatura do APK for a mesma, quem já tem instalado recebe a atuali
 
 - `update.json` — versão atual, nome e changelog consumidos pelo updater.
 - `CHANGELOG.md` — histórico de versões.
-- `tools/` — scripts de build e release (Python + apktool + uber-apk-signer).
+- `tools/` — scripts de build e release (Python + apktool + uber-apk-signer) e o helper `LunarOverlay.java` usado na atualização do bootstrap.

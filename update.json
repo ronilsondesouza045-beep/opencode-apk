@@ -1,11 +1,12 @@
 {
-  "versionCode": 1003,
-  "versionName": "0.118.3-lunar.1",
-  "release": "v1.0.0",
+  "versionCode": 1004,
+  "versionName": "0.118.3-lunar.2",
+  "release": "v1.0.1",
   "changelog": [
-    "Ícone do app trocado para o avatar opencode-avatar-dark-1024 (adaptativo + legado em todas as densidades)",
-    "Atualização automática: ao abrir o app ele consulta o GitHub, mostra o que mudou e instala a nova versão com um toque",
-    "Novo comando opencode-update para checar/instalar atualizações manualmente (--check, --install)",
-    "Versão do app: 0.118.3-lunar.1 (versionCode 1003)"
+    "Corrige o app preso em [lunar] instalando opencode: agora mostra o progresso do download/instalação (~100 MB), com timeouts e troca automática de espelho quando lento",
+    "Se o pacote oficial falhar, tenta automaticamente o instalador alternativo do opencode",
+    "Atualização do APK por cima agora reaplica o bootstrap essencial (.bashrc, hook de login e opencode-update) sem apagar dados nem pacotes",
+    "opencode-update passa a detectar a versão instalada pelo próprio APK (pm path) e mostra o changelog antes de baixar a nova versão",
+    "Leia o README: não desinstale o app antigo — instale por cima para manter ~/Lunar e os pacotes"
   ]
 }

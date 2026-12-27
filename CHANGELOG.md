@@ -1,5 +1,13 @@
 # Changelog — opencode APK
 
+## v1.0.1 — 2026-12-27
+
+- Corrige o app preso em [lunar] instalando opencode: agora mostra o progresso do download/instalação (~100 MB), com timeouts e troca automática de espelho quando lento
+- Se o pacote oficial falhar, tenta automaticamente o instalador alternativo do opencode
+- Atualização do APK por cima agora reaplica o bootstrap essencial (.bashrc, hook de login e opencode-update) sem apagar dados nem pacotes
+- opencode-update passa a detectar a versão instalada pelo próprio APK (pm path) e mostra o changelog antes de baixar a nova versão
+- Leia o README: não desinstale o app antigo — instale por cima para manter ~/Lunar e os pacotes
+
 ## v1.0.0 — 2026-12-27
 
 - Ícone do app trocado para o avatar `opencode-avatar-dark-1024` (ícone adaptativo + ícones legados em todas as densidades).

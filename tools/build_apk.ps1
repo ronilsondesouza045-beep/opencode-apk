@@ -14,6 +14,10 @@ if (-not $SkipIcons) {
 & $python -X utf8 (Join-Path $BuildDir 'make_bootstrap.py'); if ($LASTEXITCODE -ne 0) { throw 'make_bootstrap failed' }
 & 'C:\Program Files\Git\usr\bin\bash.exe' -n (Join-Path $BuildDir 'opencode-update.sh'); if ($LASTEXITCODE -ne 0) { throw 'bash -n failed' }
 
+$assetsDir = Join-Path $BuildDir 'dec\assets'
+New-Item -ItemType Directory $assetsDir -Force | Out-Null
+Copy-Item (Join-Path $BuildDir 'lunar-overlay.zip') (Join-Path $assetsDir 'lunar-overlay.zip') -Force
+
 $raw = Join-Path $BuildDir 'raw.apk'
 if (Test-Path $raw) { Remove-Item $raw -Force }
 & $java -Xmx3g -jar (Join-Path $BuildDir 'apktool_2.11.1.jar') b (Join-Path $BuildDir 'dec') -o $raw 2>&1 | Select-Object -Last 4

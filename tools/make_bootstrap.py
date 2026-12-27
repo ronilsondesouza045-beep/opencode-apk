@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Rebuild Termux libtermux-bootstrap.so blob with seeded Lunar files + auto-update hook (same ELF/section size)."""
 import io, os, re, struct, zlib, zipfile, shutil, sys, binascii
 
@@ -203,10 +203,11 @@ print_changelog() {
   while IFS= read -r line; do
     if [ "$started" -eq 0 ]; then
       case "$line" in *'"changelog"'*) started=1 ;; *) continue ;; esac
-      case "$line" in *']'*) return 0 ;; esac
+      if [[ "$line" =~ ^[[:space:]]*\] ]]; then return 0; fi
       continue
     fi
-    case "$line" in *']'*) return 0 ;; esac
+    line="${line%$'\r'}"
+    if [[ "$line" =~ ^[[:space:]]*\] ]]; then return 0; fi
     if [[ "$line" =~ \"([^\"]+)\" ]]; then
       printf '  - %s\n' "${BASH_REMATCH[1]}"
       found=1

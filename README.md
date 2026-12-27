@@ -16,6 +16,13 @@ APK do **opencode** para Android: Termux remontado (`com.termux`) com bootstrap 
 3. Abra o app: o bootstrap extrai e inicia o `opencode` em `~/Lunar`. Na primeira vez ele instala o pacote `opencode` (~100 MB) mostrando o progresso no terminal.
 4. Rode `/connect` na primeira vez.
 
+## Correções v1.0.4
+
+- Acentuação da janela de atualização corrigida.
+- Instalação pelo botão **Atualizar agora** corrigida: `allow-external-apps = true` no `termux.properties` libera o instalador do Android a ler o APK baixado.
+- Overlay do bootstrap roda em toda abertura do app (não depende de sessão vazia).
+- Config NVIDIA também no `~/Lunar/opencode.json`; `/models` lista os modelos `nvidia/...` mesmo sem `/connect`.
+
 ## NVIDIA grátis já configurado
 
 - A chave `NVIDIA_API_KEY` vai embutida no app (`.bashrc`, `/etc/profile.d/00-opencode-nvidia.sh` e config global `~/.config/opencode/opencode.json`).
@@ -32,7 +39,7 @@ Sempre que o app abre, a janela de atualização (`LunarUpdateUI`, exibida por c
 - **Atualizar agora** baixa o `opencode.apk` com barra de progresso dentro do app e abre o instalador do Android; a instalação é por cima, mantendo `~/Lunar` e os pacotes.
 - **Depois** fecha o aviso nesta sessão; ao abrir o app de novo ele aparece outra vez.
 - Depois de instalar um APK novo (mesmo manualmente pelo GitHub), na próxima abertura aparece a janela **opencode atualizado** com o que mudou naquela versão.
-- Ao atualizar o APK por cima, o app reaplica automaticamente o bootstrap essencial no prefixo existente (`.bashrc`, hook e `opencode-update`) via `assets/lunar-overlay.zip`, sem apagar dados nem pacotes.
+- Ao atualizar o APK por cima, o app reaplica automaticamente o bootstrap essencial no prefixo existente (`.bashrc`, hooks, configs NVIDIA, `termux.properties` com `allow-external-apps = true` e `opencode-update`) via `assets/lunar-overlay.zip`, sem apagar dados nem pacotes. O overlay roda a cada abertura do app e só reaplica quando o `versionCode` muda.
 
 Para checar/instalar manualmente pelo terminal:
 

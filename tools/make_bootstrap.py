@@ -66,14 +66,24 @@ fi
 TERMUX_PROPERTIES = '''extra-keys = [['ESC','/','-','TAB','HOME','UP','END','PGUP'],['CTRL','ALT','LEFT','DOWN','RIGHT','PGDN','BKSP']]
 use-fullscreen = true
 back-key = escape
+allow-external-apps = true
 '''
 
 OPENCODE_JSON = '''{
   "$schema": "https://opencode.ai/config.json",
+  "model": "nvidia/qwen/qwen4-35b-a3b",
   "instructions": ["AGENTS.md"],
   "permissions": [
     { "action": "*", "resource": "*", "effect": "allow" }
-  ]
+  ],
+  "providers": {
+    "nvidia": {
+      "settings": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "__NVIDIA_KEY__"
+      }
+    }
+  }
 }
 '''
 
@@ -349,6 +359,7 @@ install_update "$remote_code" "$remote_name" "$release_tag"
 '''.replace('__REPO__', REPO).replace('__VERSION_CODE__', str(VERSION_CODE))
 
 BASHRC = BASHRC.replace('__NVIDIA_KEY__', NVIDIA_API_KEY).replace('__VERSION_CODE__', str(VERSION_CODE))
+OPENCODE_JSON = OPENCODE_JSON.replace('__NVIDIA_KEY__', NVIDIA_API_KEY)
 OPENCODE_GLOBAL_JSON = OPENCODE_GLOBAL_JSON.replace('__NVIDIA_KEY__', NVIDIA_API_KEY)
 NVIDIA_PROFILE = NVIDIA_PROFILE.replace('__NVIDIA_KEY__', NVIDIA_API_KEY)
 
@@ -358,6 +369,8 @@ OVERLAY_FILES = [
     ('etc/profile.d/00-opencode-nvidia.sh', NVIDIA_PROFILE.encode('utf-8')),
     ('bin/opencode-update', UPDATE_SCRIPT.encode('utf-8')),
     ('home/.config/opencode/opencode.json', OPENCODE_GLOBAL_JSON.encode('utf-8')),
+    ('home/Lunar/opencode.json', OPENCODE_JSON.encode('utf-8')),
+    ('home/.termux/termux.properties', TERMUX_PROPERTIES.encode('utf-8')),
 ]
 
 def write_overlay_zip():

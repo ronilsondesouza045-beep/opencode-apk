@@ -1,12 +1,13 @@
 {
-  "versionCode": 1006,
-  "versionName": "0.118.3-lunar.4",
-  "release": "v1.0.3",
+  "versionCode": 1007,
+  "versionName": "0.118.3-lunar.5",
+  "release": "v1.0.4",
   "changelog": [
-    "NVIDIA NIM integrado de graça: chave NVIDIA já vem embutida no app e configurada como provedor padrão",
-    "Modelo padrão agora é nvidia/qwen/qwen4-35b-a3b (grátis); troque em /models para outros modelos NVIDIA disponíveis",
-    "Abrindo /connect o NVIDIA já aparece conectado pela variável NVIDIA_API_KEY; não precisa colar chave",
-    "Configuração global ~/.config/opencode/opencode.json criada com o provedor NVIDIA; .bashrc e profile exportam NVIDIA_API_KEY e configuram o ambiente do serviço opencode no primeiro login",
-    "Versão do app: 0.118.3-lunar.4 (versionCode 1006)"
+    "Corrige as letras quebradas (acentuação) da janela de atualização",
+    "Corrige a instalação da atualização pelo próprio app: allow-external-apps=true no termux.properties para o instalador do Android ler o APK baixado",
+    "Overlay do bootstrap agora roda em toda abertura do app (onResume), não só quando não há sessão; garante .bashrc, configs e NVIDIA aplicados",
+    "Config NVIDIA também no config do projeto ~/Lunar/opencode.json (além do global); modelos nvidia aparecem no /models sem precisar de /connect",
+    "Versão instalada lida com getLongVersionCode e fallback interno no overlay; status de erro do overlay gravado em ~/.lunar/overlay.log",
+    "Versão do app: 0.118.3-lunar.5 (versionCode 1007)"
   ]
 }

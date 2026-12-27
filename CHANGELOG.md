@@ -1,5 +1,14 @@
 # Changelog — opencode APK
 
+## v1.0.4 — 2026-12-27
+
+- Corrige as letras quebradas (acentuação) da janela de atualização
+- Corrige a instalação da atualização pelo próprio app: allow-external-apps=true no termux.properties para o instalador do Android ler o APK baixado
+- Overlay do bootstrap agora roda em toda abertura do app (onResume), não só quando não há sessão; garante .bashrc, configs e NVIDIA aplicados
+- Config NVIDIA também no config do projeto ~/Lunar/opencode.json (além do global); modelos nvidia aparecem no /models sem precisar de /connect
+- Versão instalada lida com getLongVersionCode e fallback interno no overlay; status de erro do overlay gravado em ~/.lunar/overlay.log
+- Versão do app: 0.118.3-lunar.5 (versionCode 1007)
+
 ## v1.0.3 — 2026-12-27
 
 - NVIDIA NIM integrado de graça: chave NVIDIA já vem embutida no app e configurada como provedor padrão

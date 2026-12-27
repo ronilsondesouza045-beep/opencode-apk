@@ -18,15 +18,15 @@ APK do **opencode** para Android: Termux remontado (`com.termux`) com bootstrap 
 
 ## Atualização automática
 
-Ao abrir uma sessão, o hook `etc/profile.d/00-opencode-update.sh` roda `opencode-update --auto`:
+Sempre que o app abre, a janela de atualização (`LunarUpdateUI`, exibida por cima do terminal/opencode) consulta `releases/latest/download/update.json`:
 
-- Consulta `releases/latest/download/update.json`.
-- Se houver versão nova, mostra o que mudou (changelog) e pergunta se quer instalar.
-- Baixa `opencode.apk` e abre o instalador do Android com um toque.
-- Se a pessoa adiar, não insiste na mesma versão; quando sair outra, aparece de novo.
+- Se houver versão nova, mostra na frente a versão instalada, a nova e o changelog (o que foi corrigido), com os botões **Atualizar agora** e **Depois**.
+- **Atualizar agora** baixa o `opencode.apk` com barra de progresso dentro do app e abre o instalador do Android; a instalação é por cima, mantendo `~/Lunar` e os pacotes.
+- **Depois** fecha o aviso nesta sessão; ao abrir o app de novo ele aparece outra vez.
+- Depois de instalar um APK novo (mesmo manualmente pelo GitHub), na próxima abertura aparece a janela **opencode atualizado** com o que mudou naquela versão.
 - Ao atualizar o APK por cima, o app reaplica automaticamente o bootstrap essencial no prefixo existente (`.bashrc`, hook e `opencode-update`) via `assets/lunar-overlay.zip`, sem apagar dados nem pacotes.
 
-Para checar/instalar manualmente:
+Para checar/instalar manualmente pelo terminal:
 
 ```sh
 opencode-update --check
@@ -46,4 +46,4 @@ Enquanto a assinatura do APK for a mesma, quem já tem instalado recebe a atuali
 
 - `update.json` — versão atual, nome e changelog consumidos pelo updater.
 - `CHANGELOG.md` — histórico de versões.
-- `tools/` — scripts de build e release (Python + apktool + uber-apk-signer) e o helper `LunarOverlay.java` usado na atualização do bootstrap.
+- `tools/` — scripts de build e release (Python + apktool + uber-apk-signer) e os helpers `LunarOverlay.java` (bootstrap em atualizações) e `LunarUpdateUI.java` (janela de atualização).

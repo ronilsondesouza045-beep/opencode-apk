@@ -69,10 +69,8 @@ OPENCODE_JSON = '''{
 }
 '''
 
-PROFILE_HOOK = '''# opencode: checa atualizacao do APK ao abrir uma sessao
-if [ -x /data/data/com.termux/files/usr/bin/opencode-update ]; then
-  /data/data/com.termux/files/usr/bin/opencode-update --auto
-fi
+PROFILE_HOOK = '''# opencode: atualizacoes do APK aparecem na janela do app ao abrir (Atualizar agora / Depois).
+# Para checar manualmente no terminal: opencode-update --check
 '''
 
 UPDATE_SCRIPT = r'''#!/data/data/com.termux/files/usr/bin/bash

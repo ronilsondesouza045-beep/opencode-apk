@@ -1,5 +1,13 @@
 # Changelog — opencode APK
 
+## v1.0.2 — 2026-12-27
+
+- Nova janela de atualização ao abrir o app: quando há versão nova, mostra na frente o que foi corrigido com os botões Atualizar agora e Depois
+- Atualizar agora baixa o APK com barra de progresso no próprio app e abre o instalador do Android, atualizando por cima sem perder ~/Lunar e pacotes
+- Depois de instalar um APK novo (mesmo manualmente), a próxima abertura mostra a janela opencode atualizado com o changelog daquela versão
+- Removido o aviso automático escondido no login do terminal; opencode-update continua disponível para checagem manual
+- Versão do app: 0.118.3-lunar.3 (versionCode 1005)
+
 ## v1.0.1 — 2026-12-27
 
 - Corrige o app preso na mensagem de instalação do opencode: agora mostra o progresso do download/instalação (~100 MB), com timeouts e troca automática de espelho quando lento

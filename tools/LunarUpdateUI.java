@@ -107,7 +107,7 @@ public final class LunarUpdateUI {
         if (remoteCode > installed) {
             if (remoteCode == s_dismissed_code) return;
 
-            final String title = "Atualização disponível" + (release.length() > 0 ? " - " + release : "");
+            final String title = "AtualizaÃ§Ã£o disponÃ­vel" + (release.length() > 0 ? " - " + release : "");
             StringBuilder sb = new StringBuilder();
             sb.append("Instalada: ").append(installedLabel).append(" (").append(installed).append(")\n");
             sb.append("Nova: ").append(remoteName).append(" (").append(remoteCode).append(")\n\n");
@@ -148,7 +148,7 @@ public final class LunarUpdateUI {
 
         if (installed > seen) {
             StringBuilder sb = new StringBuilder();
-            sb.append("Versão instalada: ").append(installedLabel).append(" (").append(installed).append(")\n\n");
+            sb.append("VersÃ£o instalada: ").append(installedLabel).append(" (").append(installed).append(")\n\n");
             sb.append("O que mudou:\n").append(changelog);
             final String message = sb.toString();
 
@@ -183,7 +183,7 @@ public final class LunarUpdateUI {
         final ProgressDialog dialog;
         try {
             dialog = new ProgressDialog(activity);
-            dialog.setTitle("Baixando atualização");
+            dialog.setTitle("Baixando atualizaÃ§Ã£o");
             dialog.setMessage(remoteName != null && remoteName.length() > 0 ? remoteName : "opencode.apk");
             dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
             dialog.setIndeterminate(true);
@@ -204,7 +204,7 @@ public final class LunarUpdateUI {
                 try {
                     File dir = new File(TMP_DIR);
                     if (!dir.isDirectory() && !dir.mkdirs()) {
-                        throw new Exception("não foi possível criar " + TMP_DIR);
+                        throw new Exception("nÃ£o foi possÃ­vel criar " + TMP_DIR);
                     }
                     if (part.exists()) part.delete();
                     if (apk.exists()) apk.delete();
@@ -227,7 +227,7 @@ public final class LunarUpdateUI {
                                 long now = System.currentTimeMillis();
                                 if (now - lastUi >= 200 || (length > 0 && total >= length)) {
                                     lastUi = now;
-                                    updateProgress(dialog, total, length);
+                                    updateProgress(activity, dialog, total, length);
                                 }
                             }
                         } finally {
@@ -240,7 +240,7 @@ public final class LunarUpdateUI {
                         conn.disconnect();
                     }
 
-                    if (!isApk(part)) throw new Exception("arquivo baixado inválido");
+                    if (!isApk(part)) throw new Exception("arquivo baixado invÃ¡lido");
                     if (!part.renameTo(apk)) {
                         copyFile(part, apk);
                         part.delete();
@@ -262,7 +262,7 @@ public final class LunarUpdateUI {
                         }
                         if (activity.isFinishing() || activity.isDestroyed()) return;
                         if (err != null) {
-                            showError(activity, "Falha ao baixar a atualização", err);
+                            showError(activity, "Falha ao baixar a atualizaÃ§Ã£o", err);
                             return;
                         }
                         launchInstaller(activity, new File(TMP_DIR, "opencode-update.apk"));
@@ -274,17 +274,24 @@ public final class LunarUpdateUI {
         t.start();
     }
 
-    private static void updateProgress(ProgressDialog dialog, long total, int length) {
+    private static void updateProgress(final Activity activity, final ProgressDialog dialog, final long total, final int length) {
         try {
-            if (!dialog.isShowing()) return;
-            dialog.setIndeterminate(false);
-            if (length > 0) {
-                int pct = (int) Math.min(100L, (total * 100L) / length);
-                dialog.setProgress(pct);
-                dialog.setMessage(String.format(Locale.US, "%.1f MB de %.1f MB", total / 1048576.0, length / 1048576.0));
-            } else {
-                dialog.setMessage(String.format(Locale.US, "%.1f MB", total / 1048576.0));
-            }
+            activity.runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        if (dialog == null || !dialog.isShowing()) return;
+                        dialog.setIndeterminate(false);
+                        if (length > 0) {
+                            int pct = (int) Math.min(100L, (total * 100L) / length);
+                            dialog.setProgress(pct);
+                            dialog.setMessage(String.format(Locale.US, "%.1f MB de %.1f MB", total / 1048576.0, length / 1048576.0));
+                        } else {
+                            dialog.setMessage(String.format(Locale.US, "%.1f MB", total / 1048576.0));
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
         } catch (Throwable ignored) {
         }
     }
@@ -298,7 +305,7 @@ public final class LunarUpdateUI {
             intent.setClipData(ClipData.newRawUri("opencode.apk", uri));
             activity.startActivity(intent);
         } catch (Throwable t) {
-            showError(activity, "Não foi possível abrir o instalador",
+            showError(activity, "NÃ£o foi possÃ­vel abrir o instalador",
                     "O APK foi baixado em: " + apk.getAbsolutePath() + "\nInstale-o manualmente.");
         }
     }

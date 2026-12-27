@@ -1,0 +1,11 @@
+{
+  "versionCode": 1003,
+  "versionName": "0.118.3-lunar.1",
+  "release": "v1.0.0",
+  "changelog": [
+    "Ícone do app trocado para o avatar opencode-avatar-dark-1024 (adaptativo + legado em todas as densidades)",
+    "Atualização automática: ao abrir o app ele consulta o GitHub, mostra o que mudou e instala a nova versão com um toque",
+    "Novo comando opencode-update para checar/instalar atualizações manualmente (--check, --install)",
+    "Versão do app: 0.118.3-lunar.1 (versionCode 1003)"
+  ]
+}

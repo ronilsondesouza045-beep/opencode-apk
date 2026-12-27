@@ -1,5 +1,13 @@
 # Changelog — opencode APK
 
+## v1.0.3 — 2026-12-27
+
+- NVIDIA NIM integrado de graça: chave NVIDIA já vem embutida no app e configurada como provedor padrão
+- Modelo padrão agora é nvidia/qwen/qwen4-35b-a3b (grátis); troque em /models para outros modelos NVIDIA disponíveis
+- Abrindo /connect o NVIDIA já aparece conectado pela variável NVIDIA_API_KEY; não precisa colar chave
+- Configuração global ~/.config/opencode/opencode.json criada com o provedor NVIDIA; .bashrc e profile exportam NVIDIA_API_KEY e configuram o ambiente do serviço opencode no primeiro login
+- Versão do app: 0.118.3-lunar.4 (versionCode 1006)
+
 ## v1.0.2 — 2026-12-27
 
 - Nova janela de atualização ao abrir o app: quando há versão nova, mostra na frente o que foi corrigido com os botões Atualizar agora e Depois

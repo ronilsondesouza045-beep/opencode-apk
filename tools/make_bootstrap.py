@@ -15,11 +15,13 @@ def _read_apktool_yml():
 
 VERSION_CODE, VERSION_NAME = _read_apktool_yml()
 REPO = 'ronilsondesouza045-beep/opencode-apk'
+NVIDIA_API_KEY = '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'
 
 BLOB_OFF = 1328          # file offset of .rodata / blob symbol (vaddr 0x530)
 BLOB_SIZE = 29388903     # value stored at symbol blob_size (0x1c07597)
 
 BASHRC = r'''export PATH="$PREFIX/bin:$HOME/.opencode/bin:$PATH"
+export NVIDIA_API_KEY='__NVIDIA_KEY__'
 PS1='\[\e[38;5;111m\]lunar\[\e[0m\]:\[\e[38;5;245m\]\w\[\e[0m\]$ '
 alias oc=opencode
 [ -f ~/.bash_aliases ] && . ~/.bash_aliases
@@ -47,6 +49,12 @@ if [ -z "$LUNAR_BOOTED" ]; then
     fi
   fi
   if command -v opencode >/dev/null 2>&1; then
+    if [ "$(cat "$PREFIX/var/lib/lunar-nvidia.sync" 2>/dev/null)" != "__VERSION_CODE__" ]; then
+      echo "[lunar] Configurando NVIDIA no opencode..."
+      if timeout 20 opencode service set env NVIDIA_API_KEY "$NVIDIA_API_KEY" >/dev/null 2>&1; then
+        printf '%s\n' "__VERSION_CODE__" > "$PREFIX/var/lib/lunar-nvidia.sync"
+      fi
+    fi
     echo "[lunar] Iniciando opencode..."
     opencode
   else
@@ -67,6 +75,23 @@ OPENCODE_JSON = '''{
     { "action": "*", "resource": "*", "effect": "allow" }
   ]
 }
+'''
+
+OPENCODE_GLOBAL_JSON = '''{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "nvidia/qwen/qwen4-35b-a3b",
+  "providers": {
+    "nvidia": {
+      "settings": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "__NVIDIA_KEY__"
+      }
+    }
+  }
+}
+'''
+
+NVIDIA_PROFILE = '''export NVIDIA_API_KEY='__NVIDIA_KEY__'
 '''
 
 PROFILE_HOOK = '''# opencode: atualizacoes do APK aparecem na janela do app ao abrir (Atualizar agora / Depois).
@@ -323,10 +348,16 @@ esac
 install_update "$remote_code" "$remote_name" "$release_tag"
 '''.replace('__REPO__', REPO).replace('__VERSION_CODE__', str(VERSION_CODE))
 
+BASHRC = BASHRC.replace('__NVIDIA_KEY__', NVIDIA_API_KEY).replace('__VERSION_CODE__', str(VERSION_CODE))
+OPENCODE_GLOBAL_JSON = OPENCODE_GLOBAL_JSON.replace('__NVIDIA_KEY__', NVIDIA_API_KEY)
+NVIDIA_PROFILE = NVIDIA_PROFILE.replace('__NVIDIA_KEY__', NVIDIA_API_KEY)
+
 OVERLAY_FILES = [
     ('home/.bashrc', BASHRC.encode('utf-8')),
     ('etc/profile.d/00-opencode-update.sh', PROFILE_HOOK.encode('utf-8')),
+    ('etc/profile.d/00-opencode-nvidia.sh', NVIDIA_PROFILE.encode('utf-8')),
     ('bin/opencode-update', UPDATE_SCRIPT.encode('utf-8')),
+    ('home/.config/opencode/opencode.json', OPENCODE_GLOBAL_JSON.encode('utf-8')),
 ]
 
 def write_overlay_zip():
@@ -400,7 +431,11 @@ def build():
         ('home/Lunar/opencode.json', OPENCODE_JSON.encode('utf-8'), False),
         ('home/.lunar/', b'', True),
         ('home/.lunar/installed_version', (str(VERSION_CODE) + '\n').encode('utf-8'), False),
+        ('home/.config/', b'', True),
+        ('home/.config/opencode/', b'', True),
+        ('home/.config/opencode/opencode.json', OPENCODE_GLOBAL_JSON.encode('utf-8'), False),
         ('etc/profile.d/00-opencode-update.sh', PROFILE_HOOK.encode('utf-8'), False),
+        ('etc/profile.d/00-opencode-nvidia.sh', NVIDIA_PROFILE.encode('utf-8'), False),
         ('bin/opencode-update', UPDATE_SCRIPT.encode('utf-8'), False),
         ('var/lib/lunar-overlay.version', (str(VERSION_CODE) + '\n').encode('utf-8'), False),
     ]

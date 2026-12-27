@@ -16,6 +16,14 @@ APK do **opencode** para Android: Termux remontado (`com.termux`) com bootstrap 
 3. Abra o app: o bootstrap extrai e inicia o `opencode` em `~/Lunar`. Na primeira vez ele instala o pacote `opencode` (~100 MB) mostrando o progresso no terminal.
 4. Rode `/connect` na primeira vez.
 
+## NVIDIA grátis já configurado
+
+- A chave `NVIDIA_API_KEY` vai embutida no app (`.bashrc`, `/etc/profile.d/00-opencode-nvidia.sh` e config global `~/.config/opencode/opencode.json`).
+- O provedor `nvidia` e a chave ficam configurados automaticamente; o modelo padrão é `nvidia/qwen/qwen4-35b-a3b`.
+- No `/connect`, o NVIDIA já aparece conectado pelo ambiente (`NVIDIA_API_KEY`), sem precisar colar chave.
+- Para usar outro modelo NVIDIA: `/models` e escolha outro da lista (Kimi, Nemotron, MiniMax, GLM etc.).
+- No primeiro login após a atualização, o `.bashrc` roda uma vez `opencode service set env NVIDIA_API_KEY ...` para o servidor em segundo plano do opencode já nascer com a chave.
+
 ## Atualização automática
 
 Sempre que o app abre, a janela de atualização (`LunarUpdateUI`, exibida por cima do terminal/opencode) consulta `releases/latest/download/update.json`:
